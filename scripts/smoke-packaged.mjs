@@ -24,7 +24,9 @@ const info = await page.evaluate(async () => {
   p.commit(); document.querySelector('button.brand').click()
   const status = await (await fetch('/api/status', { headers: { 'x-prelight': '1' } })).json(), about = document.querySelector('dialog.about').innerText
   document.querySelector('dialog.about').close(); await document.fonts.ready
-  return { change: +(d / a.length).toFixed(1), frames: p.frames.length, look: p.S.look, prompt: document.querySelector('#side').innerText.length, node: typeof window.require, about: /Sam Wasserman/.test(about) && /Version \d/.test(about), font: document.fonts.check('600 20px "Barlow Condensed"'), status }
+  // The panel is tucked away on small screens and fills in with the next picture, so read its text rather than what is visible.
+  let prompt = 0; for (let i = 0; i < 100 && prompt < 200; i++) { prompt = document.querySelector('#side .ptext').textContent.length; await new Promise((r) => setTimeout(r, 100)) }
+  return { change: +(d / a.length).toFixed(1), frames: p.frames.length, look: p.S.look, prompt, node: typeof window.require, about: /Sam Wasserman/.test(about) && /Version \d/.test(about), font: document.fonts.check('600 20px "Barlow Condensed"'), status }
 })
 if (process.argv[2]) await page.screenshot({ path: process.argv[2] })
 await app.close()
