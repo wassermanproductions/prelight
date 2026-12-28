@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use Prelight in your work, please cite it and credit Sam Wasserman (wassermanproductions.com), per the project's NOTICE and Section 4(d) of the Apache License 2.0."
+title: "Prelight"
+abstract: "The look lab for filmmakers: a local-first desktop app for testing cameras, lenses, film stocks and grades on a reference picture, then taking the look to an AI image or video generator as a prompt, or to DaVinci Resolve as a grade."
+type: software
+authors:
+  - family-names: "Wasserman"
+    given-names: "Sam"
+    website: "https://wassermanproductions.com"
+version: "1.0.0"
+date-released: "2026-12-28"
+license: "Apache-2.0"
+url: "https://github.com/wassermanproductions/prelight"
+repository-code: "https://github.com/wassermanproductions/prelight"
+keywords:
+  - filmmaking
+  - cinematography
+  - color-grading
+  - lut
+  - davinci-resolve
+  - ai-video

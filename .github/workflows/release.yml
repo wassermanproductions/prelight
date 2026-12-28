@@ -1,0 +1,56 @@
+# Runs on every version tag (v*): drafts the release, builds and tests each
+# platform, uploads the installers, and publishes once all have delivered.
+name: release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+env:
+  GH_TOKEN: ${{ github.token }}
+  TAG: ${{ github.ref_name }}
+  REPO: ${{ github.repository }}
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1 || \
+            gh release create "$TAG" --repo "$REPO" --title "Prelight $TAG" --draft --notes-file ".github/release-notes/$TAG.md"
+  build:
+    needs: draft
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, args: --mac --universal }
+          - { os: windows-latest, args: --win --x64 }
+          - { os: ubuntu-latest, args: --linux --x64 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: node tools/qa-api.mjs
+      - name: Package
+        env: { CSC_IDENTITY_AUTO_DISCOVERY: 'false' }
+        run: npx electron-builder ${{ matrix.args }} --publish never
+      - name: Launch the packaged app
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0; xvfb-run -a -s "-screen 0 1280x1024x24 -noreset" node scripts/smoke-packaged.mjs; else node scripts/smoke-packaged.mjs; fi
+      - name: Upload
+        shell: bash
+        run: |
+          shopt -s nullglob
+          gh release upload "$TAG" --repo "$REPO" --clobber release/Prelight-*.{dmg,zip,exe,AppImage,tar.gz}
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          gh release upload "$TAG" .github/release-assets/0-MAC-USERS-READ-FIRST.txt --clobber --repo "$REPO"
+          gh release edit "$TAG" --repo "$REPO" --draft=false --latest

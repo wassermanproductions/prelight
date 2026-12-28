@@ -1,0 +1,4 @@
+import {open} from './cdp.mjs';import {writeFile} from 'node:fs/promises';import path from 'node:path';import {fileURLToPath,pathToFileURL} from 'node:url';
+const here=path.dirname(fileURLToPath(import.meta.url)),[,,spp='60',w='960',h='540',out=path.join(here,'../public/scenes'),only]=process.argv;const b=await open(pathToFileURL(path.join(here,'render-scenes.html')).href);
+for(const [i,n,e] of [[0,'night',1.5],[1,'window',.8],[2,'desert',1.15]]){if(only&&only!==n)continue;const t=Date.now();await b.ev(`start(${i},${w},${h})`);for(let k=0;k<+spp;k+=8)await b.ev(`go(${Math.min(8,spp-k)},${e})`);if(await b.ev('gl.isContextLost()'))throw Error('GPU context lost while rendering '+n);const d=await b.ev(`document.getElementById('c').toDataURL('image/jpeg',.94)`);await writeFile(path.join(out,n+'.jpg'),Buffer.from(d.split(',')[1],'base64'));console.log(n,((Date.now()-t)/1000).toFixed(1)+'s');}
+await b.close();

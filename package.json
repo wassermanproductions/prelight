@@ -1,0 +1,30 @@
+{
+  "name": "prelight",
+  "productName": "Prelight",
+  "version": "1.0.0",
+  "description": "The look lab for filmmakers. Test cameras, lenses, film stocks and grades on your own picture, then take the look to an AI generator or DaVinci Resolve. Local-first, free and open source.",
+  "main": "electron/main.mjs",
+  "type": "module",
+  "author": "Sam Wasserman",
+  "homepage": "https://wassermanproductions.com",
+  "repository": "github:wassermanproductions/prelight",
+  "license": "Apache-2.0",
+  "scripts": {
+    "dev": "electron .",
+    "serve": "node server.mjs",
+    "test": "node tools/check.mjs",
+    "art": "node scripts/art/build.mjs",
+    "screenshots": "node scripts/screenshots.mjs",
+    "package:mac": "electron-builder --mac --universal --publish never",
+    "package:win": "electron-builder --win --publish never",
+    "package:linux": "electron-builder --linux --publish never"
+  },
+  "devDependencies": {
+    "@electron/fuses": "^2.1.3",
+    "@fontsource/barlow": "^6.0.1",
+    "@fontsource/barlow-condensed": "^6.0.1",
+    "@playwright/test": "^1.66.1",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  }
+}

@@ -1,0 +1,9 @@
+// Live check against DaVinci Resolve. Needs Resolve open on a throwaway project with one clip of public/scenes/night.jpg.
+// node tools/qa-resolve.mjs <scratchDir>
+import {open} from './cdp.mjs';import {server} from '../server.mjs';import * as R from '../agent/resolve.mjs';import {writeFileSync} from 'node:fs';import path from 'node:path';
+const dir=process.argv[2];const st=await R.status();if(!/Prelight.*test/i.test(st.project||'')){console.log('Open a project with "Prelight" and "test" in its name first. Found:',st);process.exit(1);}
+await new Promise(r=>server.listen(0,'127.0.0.1',r));const b=await open(`http://127.0.0.1:${server.address().port}/`);for(let i=0;i<200&&!await b.ev('!!window.__prelight?.ready');i++)await new Promise(r=>setTimeout(r,100));
+const looks=JSON.parse(process.argv[3]||'[{"n":"colour","film":"5219","look":"primary","print":"2383"},{"n":"lens","lens":"cseries","film":"800t"},{"n":"soft","filter":"bpm12","lens":"k35","film":"5219"}]');
+for(const l of looks){const {n,...o}=l;const ref=await b.ev(`(async()=>{const p=__prelight;await p.useFrame('sample-night');const n=p.newState(),o=${JSON.stringify(o)};p.S={...n,...o,optics:{...n.optics,...o.optics},tex:{...n.tex,...o.tex}};await p.davinci.send();const s=p.S;const [w,h]=p.dims(s,960);p.paint(p.main,s,w,h);return p.main.canvas.toDataURL('image/png');})()`);
+ writeFileSync(path.join(dir,`r-${n}-app.png`),Buffer.from(ref.split(',')[1],'base64'));const r=await R.apply({});const c=await R.check({picture:true});writeFileSync(path.join(dir,`r-${n}-resolve.png`),Buffer.from(c.image.data,'base64'));console.log(n,JSON.stringify(r.clips.map(x=>[x.ok,x.version,x.previous,x.lens,x.notes])),JSON.stringify(c.numbers));}
+const u=await R.undo({});console.log('undo',JSON.stringify(u));await b.close();R.disconnect();process.exit(0);
